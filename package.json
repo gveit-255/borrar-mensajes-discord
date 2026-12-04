@@ -1,0 +1,38 @@
+{
+  "name": "borrador-mensajes-discord",
+  "version": "1.0.0",
+  "description": "Borra tus propios mensajes de Discord desde la pestaña del navegador, sin instalar nada ni pegar tokens.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "keywords": [
+    "discord",
+    "bookmarklet",
+    "delete-messages",
+    "borrar-mensajes",
+    "userscript",
+    "undiscord"
+  ],
+  "homepage": "https://github.com/gusvet18/borrar-mensajes-discord#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gusvet18/borrar-mensajes-discord.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gusvet18/borrar-mensajes-discord/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node generar.js",
+    "test": "node test/core.test.js",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "esbuild": "^0.24.2",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0"
+  }
+}
