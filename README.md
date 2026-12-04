@@ -1,7 +1,5 @@
 # Borrador de mensajes de Discord
 
-[![CI](https://github.com/gusvet18/borrar-mensajes-discord/actions/workflows/ci.yml/badge.svg)](https://github.com/gusvet18/borrar-mensajes-discord/actions/workflows/ci.yml)
-
 Una forma sencilla de borrar **tus propios** mensajes de Discord sin instalar nada ni
 pegar ningún token. Se ejecuta **dentro de la pestaña de Discord**, reconoce tu cuenta
 automáticamente y te deja elegir qué borrar: mensajes sueltos o todo lo que coincida con
