@@ -1,3 +1,7 @@
+/**
+ * Bus de eventos mínimo que desacopla el motor de la interfaz.
+ * @returns {{ on: (event: string, fn: (...args: any[]) => void) => void, emit: (event: string, ...args: any[]) => void }}
+ */
 export function createEmitter() {
   const listeners = new Map();
   return {

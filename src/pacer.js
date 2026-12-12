@@ -3,6 +3,10 @@ import { sleep, rand } from './core.js';
 
 // Ritmo "tipo humano": pausa variable entre borrados, distracciones cortas y
 // descansos largos periódicos, para no borrar a intervalos fijos de bot.
+/**
+ * @param {{ store: ReturnType<typeof import('./store.js').createStore>, emit: Function }} deps
+ * @returns {{ sleepAbortable: (ms: number) => Promise<void>, waitBetweenDeletes: () => Promise<void> }}
+ */
 export function createPacer({ store, emit }) {
   const { state } = store;
   const p = CONFIG.pacing;
@@ -23,7 +27,11 @@ export function createPacer({ store, emit }) {
 
     if (++state.sinceBreak >= state.nextBreak) {
       const brk = Math.round(rand(p.breakMin, p.breakMax));
-      emit('log', 'warn', `Descanso de ${Math.round(brk / 1000)}s tras ${state.sinceBreak} borrados (comportamiento humano, evita baneos)...`);
+      emit(
+        'log',
+        'warn',
+        `Descanso de ${Math.round(brk / 1000)}s tras ${state.sinceBreak} borrados (comportamiento humano, evita baneos)...`,
+      );
       await sleepAbortable(brk);
       state.sinceBreak = 0;
       state.nextBreak = Math.round(rand(p.breakEveryMin, p.breakEveryMax));

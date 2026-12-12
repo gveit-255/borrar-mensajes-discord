@@ -1,9 +1,24 @@
+import { CONFIG } from './config.js';
 import {
-  sleep, buildSearchPath, flattenHits, isDeletable, compilePattern,
-  formatDate, messagePreview, MAX_SEARCH_OFFSET,
+  sleep,
+  buildSearchPath,
+  flattenHits,
+  isDeletable,
+  compilePattern,
+  formatDate,
+  messagePreview,
+  MAX_SEARCH_OFFSET,
 } from './core.js';
 
 // Motor de borrado. No toca el DOM: informa por eventos y la UI reacciona.
+/**
+ * @param {{
+ *   api: import('./api.js').ApiClient,
+ *   pacer: ReturnType<typeof import('./pacer.js').createPacer>,
+ *   store: ReturnType<typeof import('./store.js').createStore>,
+ *   emit: Function,
+ * }} deps
+ */
 export function createEngine({ api, pacer, store, emit }) {
   const { state } = store;
   const notifyStats = () => emit('stats');
@@ -51,7 +66,11 @@ export function createEngine({ api, pacer, store, emit }) {
     state.searchDelay = opts.searchDelay;
 
     const { regex, error } = compilePattern(opts.pattern);
-    if (error) { alert('Expresión regular inválida: ' + error); store.endJob(); return; }
+    if (error) {
+      alert('Expresión regular inválida: ' + error);
+      store.endJob();
+      return;
+    }
 
     emit('running', true);
     emit('log', 'info', `Inicio${opts.dryRun ? ' (SIMULACIÓN: no se borra nada)' : ''} en: ${opts.label}`);
@@ -59,17 +78,26 @@ export function createEngine({ api, pacer, store, emit }) {
     let offset = 0;
     let firstPage = true;
     let emptyRetries = 0;
+    let indexingRetries = 0;
     try {
       while (!state.aborted) {
         const res = await api.request('GET', buildSearchPath(state.me, opts, offset));
         if (res.status === 202) {
+          if (++indexingRetries > CONFIG.maxRetriesIndexing) {
+            emit('log', 'error', 'Discord no terminó de indexar este chat. Prueba de nuevo más tarde.');
+            break;
+          }
           const body = await res.json().catch(() => ({}));
           const wait = Math.ceil((body.retry_after || 2) * 1000) + 500;
           emit('log', 'info', `Discord está indexando, reintento en ${(wait / 1000).toFixed(1)}s...`);
-          await sleep(wait);
+          await pacer.sleepAbortable(wait);
           continue;
         }
-        if (!res.ok) { emit('log', 'error', `Búsqueda falló (HTTP ${res.status})`); break; }
+        indexingRetries = 0;
+        if (!res.ok) {
+          emit('log', 'error', `Búsqueda falló (HTTP ${res.status})`);
+          break;
+        }
 
         const data = await res.json();
         if (firstPage) {
@@ -94,7 +122,8 @@ export function createEngine({ api, pacer, store, emit }) {
         const toDelete = [];
         let skippedPage = 0;
         for (const msg of hits) {
-          const keep = isDeletable(msg) && !(msg.pinned && !opts.includePinned) && !(regex && !regex.test(msg.content || ''));
+          const keep =
+            isDeletable(msg) && !(msg.pinned && !opts.includePinned) && !(regex && !regex.test(msg.content || ''));
           if (keep) toDelete.push(msg);
           else skippedPage++;
         }
@@ -120,7 +149,10 @@ export function createEngine({ api, pacer, store, emit }) {
           emit('log', 'warn', 'Límite de búsqueda de Discord alcanzado. Usa filtros de fecha para continuar.');
           break;
         }
-        if (opts.dryRun && offset >= state.total) { emit('log', 'success', 'Fin de la simulación.'); break; }
+        if (opts.dryRun && offset >= state.total) {
+          emit('log', 'success', 'Fin de la simulación.');
+          break;
+        }
         await sleep(state.searchDelay);
       }
     } catch (e) {

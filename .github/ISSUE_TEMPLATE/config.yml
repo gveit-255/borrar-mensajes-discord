@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Problema de seguridad
+    url: https://github.com/gveit-255/borrar-mensajes-discord/blob/main/SECURITY.md
+    about: Lee cómo informar de un problema de seguridad sin publicar los detalles.

@@ -145,10 +145,35 @@
   }
 
   // src/api.js
+  function bucketKey(method, path) {
+    return method + " " + path.split("?")[0].replace(/\d{15,25}/g, ":id");
+  }
+  function numberHeader(res, name) {
+    const value = res.headers?.get?.(name);
+    if (value === null || value === void 0 || value === "") return null;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+  }
   function createApiClient({ store, emit }) {
     const { state } = store;
+    const readyAt = /* @__PURE__ */ new Map();
+    async function waitForBucket(key) {
+      const until = readyAt.get(key) || 0;
+      const wait = until - Date.now();
+      if (wait > 0) await sleep(wait);
+    }
+    function rememberLimits(key, res) {
+      const remaining = numberHeader(res, "x-ratelimit-remaining");
+      const resetAfter = numberHeader(res, "x-ratelimit-reset-after");
+      if (remaining === 0 && resetAfter !== null) {
+        readyAt.set(key, Date.now() + Math.ceil(resetAfter * 1e3) + 100);
+      }
+    }
     async function request(method, path) {
+      const key = bucketKey(method, path);
       for (let attempt = 0; attempt < CONFIG.maxRetriesRateLimit; attempt++) {
+        if (state.aborted) throw new Error("Cancelado");
+        await waitForBucket(key);
         if (state.aborted) throw new Error("Cancelado");
         const res = await fetch(CONFIG.apiBase + path, {
           method,
@@ -161,10 +186,13 @@
           emit("log", "error", msg);
           throw new Error(msg);
         }
+        rememberLimits(key, res);
         if (res.status !== 429) return res;
         const body = await res.json().catch(() => ({}));
-        const wait = Math.ceil((Number(body.retry_after) || 5) * 1e3) + 250;
-        emit("log", "warn", `L\xEDmite de velocidad: esperando ${(wait / 1e3).toFixed(1)}s`);
+        const fromBody = Number(body?.retry_after);
+        const seconds = Number.isFinite(fromBody) ? fromBody : numberHeader(res, "retry-after") ?? 5;
+        const wait = Math.ceil(seconds * 1e3) + 250;
+        emit("log", "warn", `L\xEDmite de velocidad${body.global ? " global" : ""}: esperando ${(wait / 1e3).toFixed(1)}s`);
         state.deleteDelay = Math.min(state.deleteDelay + CONFIG.pacing.rateLimitStep, CONFIG.pacing.deleteDelayMax);
         await sleep(wait);
       }
@@ -190,7 +218,11 @@
       if (state.aborted) return;
       if (++state.sinceBreak >= state.nextBreak) {
         const brk = Math.round(rand(p.breakMin, p.breakMax));
-        emit("log", "warn", `Descanso de ${Math.round(brk / 1e3)}s tras ${state.sinceBreak} borrados (comportamiento humano, evita baneos)...`);
+        emit(
+          "log",
+          "warn",
+          `Descanso de ${Math.round(brk / 1e3)}s tras ${state.sinceBreak} borrados (comportamiento humano, evita baneos)...`
+        );
         await sleepAbortable(brk);
         state.sinceBreak = 0;
         state.nextBreak = Math.round(rand(p.breakEveryMin, p.breakEveryMax));
@@ -253,16 +285,22 @@
       let offset = 0;
       let firstPage = true;
       let emptyRetries = 0;
+      let indexingRetries = 0;
       try {
         while (!state.aborted) {
           const res = await api.request("GET", buildSearchPath(state.me, opts, offset));
           if (res.status === 202) {
+            if (++indexingRetries > CONFIG.maxRetriesIndexing) {
+              emit("log", "error", "Discord no termin\xF3 de indexar este chat. Prueba de nuevo m\xE1s tarde.");
+              break;
+            }
             const body = await res.json().catch(() => ({}));
             const wait = Math.ceil((body.retry_after || 2) * 1e3) + 500;
             emit("log", "info", `Discord est\xE1 indexando, reintento en ${(wait / 1e3).toFixed(1)}s...`);
-            await sleep(wait);
+            await pacer.sleepAbortable(wait);
             continue;
           }
+          indexingRetries = 0;
           if (!res.ok) {
             emit("log", "error", `B\xFAsqueda fall\xF3 (HTTP ${res.status})`);
             break;
@@ -714,14 +752,16 @@
     $("#bd-start").onclick = () => {
       const opts = collect(false);
       if (!opts) return;
-      if (confirm(`Se borrar\xE1n PERMANENTEMENTE tus mensajes en:
+      if (confirm(
+        `Se borrar\xE1n PERMANENTEMENTE tus mensajes en:
 
 ${opts.label}
 
 Esto no se puede deshacer.
 Consejo: usa "Simular" primero.
 
-\xBFContinuar?`)) {
+\xBFContinuar?`
+      )) {
         engine.runBulk(opts);
       }
     };
@@ -734,8 +774,10 @@ Consejo: usa "Simular" primero.
         alert("No has marcado ning\xFAn mensaje.");
         return;
       }
-      if (confirm(`Se borrar\xE1n PERMANENTEMENTE los ${items.length} mensaje(s) que has marcado.
-Esto no se puede deshacer. \xBFContinuar?`)) {
+      if (confirm(
+        `Se borrar\xE1n PERMANENTEMENTE los ${items.length} mensaje(s) que has marcado.
+Esto no se puede deshacer. \xBFContinuar?`
+      )) {
         engine.runSelection(items, currentDeleteDelay());
       }
     };
@@ -815,9 +857,13 @@ Esto no se puede deshacer. \xBFContinuar?`)) {
     try {
       const chunk = window.webpackChunkdiscord_app = window.webpackChunkdiscord_app || [];
       let modules;
-      chunk.push([[Math.random()], {}, (req) => {
-        modules = req.c;
-      }]);
+      chunk.push([
+        [Math.random()],
+        {},
+        (req) => {
+          modules = req.c;
+        }
+      ]);
       for (const id in modules) {
         const exported = modules[id]?.exports;
         const getter = exported?.default?.getToken || exported?.getToken || exported?.Z?.getToken || exported?.ZP?.getToken;
@@ -835,7 +881,14 @@ Esto no se puede deshacer. \xBFContinuar?`)) {
   }
 
   // src/main.js
+  var DISCORD_HOSTS = ["discord.com", "ptb.discord.com", "canary.discord.com"];
   function boot() {
+    if (!DISCORD_HOSTS.includes(location.hostname)) {
+      alert(
+        "Este borrador solo funciona dentro de Discord en el navegador.\n\nAbre https://discord.com/app, inicia sesi\xF3n y vuelve a pulsar el marcador."
+      );
+      return;
+    }
     const existing = window.__borradorDiscord;
     if (existing) {
       existing.toggle();
@@ -843,7 +896,9 @@ Esto no se puede deshacer. \xBFContinuar?`)) {
     }
     const token = readDiscordToken();
     if (!token) {
-      alert("No se pudo leer tu sesi\xF3n de Discord.\n\nAseg\xFArate de:\n\u2022 Estar en discord.com/app (la app web) con tu cuenta iniciada.\n\u2022 Ejecutarlo en la pesta\xF1a de Discord, no en otra.\n\nSi usas la app de escritorio de Discord, \xE1brelo en el navegador: discord.com/app");
+      alert(
+        "No se pudo leer tu sesi\xF3n de Discord.\n\nAseg\xFArate de:\n\u2022 Estar en discord.com/app (la app web) con tu cuenta iniciada.\n\u2022 Ejecutarlo en la pesta\xF1a de Discord, no en otra.\n\nSi usas la app de escritorio de Discord, \xE1brelo en el navegador: discord.com/app"
+      );
       return;
     }
     const emitter = createEmitter();

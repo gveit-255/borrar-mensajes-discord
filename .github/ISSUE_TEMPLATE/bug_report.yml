@@ -1,0 +1,48 @@
+name: Informar de un fallo
+description: Algo no funciona como debería.
+labels: [fallo]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por avisar. **No pegues nunca tu token de Discord** ni capturas donde se vea.
+  - type: textarea
+    id: que-pasa
+    attributes:
+      label: Qué pasa
+      description: Qué hiciste y qué ocurrió.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué esperabas
+    validations:
+      required: true
+  - type: dropdown
+    id: activacion
+    attributes:
+      label: Cómo lo activaste
+      options:
+        - Marcador
+        - Consola
+    validations:
+      required: true
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador y versión
+      placeholder: Chrome 131, Firefox 133…
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión del borrador
+      placeholder: 1.1.0
+  - type: textarea
+    id: registro
+    attributes:
+      label: Registro del panel
+      description: Copia las líneas del registro del panel (sin datos personales).
+      render: text

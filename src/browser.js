@@ -3,6 +3,13 @@ import { sleep, buildSearchPath, flattenHits, isDeletable, compilePattern, MAX_S
 
 // Paginador para el selector: pide páginas a la búsqueda y entrega en tandas
 // solo los mensajes que pasan los filtros del cliente.
+/**
+ * @param {{
+ *   api: import('./api.js').ApiClient,
+ *   store: ReturnType<typeof import('./store.js').createStore>,
+ *   emit: Function,
+ * }} deps
+ */
 export function createMessageBrowser({ api, store, emit }) {
   const { state } = store;
   const loaded = [];
@@ -53,12 +60,21 @@ export function createMessageBrowser({ api, store, emit }) {
     while (!done && added.length < CONFIG.pickerBatchSize) {
       const page = await fetchPage();
       total = page.total;
-      if (page.raw.length === 0) { done = true; break; }
+      if (page.raw.length === 0) {
+        done = true;
+        break;
+      }
       offset += page.raw.length;
       for (const msg of page.raw) {
-        if (matches(msg)) { loaded.push(msg); added.push(msg); }
+        if (matches(msg)) {
+          loaded.push(msg);
+          added.push(msg);
+        }
       }
-      if (offset >= total || offset >= MAX_SEARCH_OFFSET) { done = true; break; }
+      if (offset >= total || offset >= MAX_SEARCH_OFFSET) {
+        done = true;
+        break;
+      }
     }
     return { added, total, done };
   }
@@ -73,7 +89,11 @@ export function createMessageBrowser({ api, store, emit }) {
     reset,
     next,
     remove,
-    get done() { return done; },
-    get total() { return total; },
+    get done() {
+      return done;
+    },
+    get total() {
+      return total;
+    },
   };
 }

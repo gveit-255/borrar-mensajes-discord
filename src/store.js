@@ -1,6 +1,9 @@
 import { CONFIG } from './config.js';
 import { rand } from './core.js';
 
+/**
+ * Estado compartido del trabajo en curso (contadores, ritmo y sesión).
+ */
 export function createStore() {
   const state = {
     token: null,
@@ -37,7 +40,11 @@ export function createStore() {
   return {
     state,
     startJob,
-    endJob() { state.running = false; },
-    abort() { state.aborted = true; },
+    endJob() {
+      state.running = false;
+    },
+    abort() {
+      state.aborted = true;
+    },
   };
 }

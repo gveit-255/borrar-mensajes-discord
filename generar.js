@@ -87,6 +87,8 @@ textarea{width:100%;height:90px;background:#111214;color:#9aa0a8;border:1px soli
 
 <div class="warn">Automatizar una cuenta de usuario va en contra de los Términos de Servicio de Discord. Úsalo con pausas razonables y bajo tu responsabilidad. El código solo habla con Discord desde tu navegador; no envía nada a ningún otro sitio.</div>
 
+<p class="muted">Código fuente y versión oficial: <a style="color:#00a8fc" href="https://github.com/gveit-255/borrar-mensajes-discord">github.com/gveit-255/borrar-mensajes-discord</a>. Comparte este enlace, no el archivo: una copia modificada podría robar tu token.</p>
+
 <script>
 const code=${JSON.stringify(bundle)};
 document.getElementById("code").value=code;
