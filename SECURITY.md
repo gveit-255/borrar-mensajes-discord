@@ -22,10 +22,19 @@ o recargar la página.
 - Usa siempre Discord **en el navegador** (`discord.com`), con tu propia sesión.
 - Antes de ejecutar el código, puedes revisarlo: el fuente está en `src/` y el bundle en
   `borrar-en-discord.js`.
+- Usa solo la [página oficial](https://gveit-255.github.io/borrar-mensajes-discord/) o los
+  archivos de este repositorio. Una copia de `activar.html` que te pase otra persona podría
+  estar modificada para robar tu token.
+
+## Versiones con soporte
+
+Solo la última versión publicada recibe correcciones de seguridad.
 
 ## Reportar un problema
 
-Si encuentras un fallo de seguridad, abre una
-[issue](https://github.com/gusvet18/borrar-mensajes-discord/issues) describiéndolo. Si es
-sensible, indícalo en el título para tratarlo con discreción antes de dar detalles
-públicos.
+Si encuentras un fallo de seguridad, **no lo publiques en una issue**. Infórmalo en
+privado desde la pestaña
+[Security → Report a vulnerability](https://github.com/gveit-255/borrar-mensajes-discord/security/advisories/new)
+del repositorio. Si esa opción no está disponible, abre una
+[issue](https://github.com/gveit-255/borrar-mensajes-discord/issues) sin detalles y pide un
+canal privado.

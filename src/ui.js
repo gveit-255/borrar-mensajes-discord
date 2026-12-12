@@ -2,6 +2,10 @@ import { CONFIG } from './config.js';
 import { formatDate, messagePreview, compilePattern } from './core.js';
 
 // Servidor/canal abierto ahora mismo, leído de la URL.
+/**
+ * Servidor y canal abiertos ahora en Discord, leídos de la URL.
+ * @returns {{ guildId?: string, channelId: string, label: string } | null}
+ */
 export function currentLocation() {
   const m = location.pathname.match(/\/channels\/(@me|\d+)\/(\d+)/);
   if (!m) return null;
@@ -10,6 +14,11 @@ export function currentLocation() {
 }
 
 // Panel flotante: formulario, selector y registro. Sin lógica de borrado.
+/**
+ * Crea el panel flotante y lo conecta con el motor por eventos.
+ * @param {object} deps
+ * @returns {{ toggle: () => void }}
+ */
 export function createPanel({ engine, browser, store, emit, on, location: loc }) {
   const style = document.createElement('style');
   style.textContent = `
@@ -132,7 +141,9 @@ export function createPanel({ engine, browser, store, emit, on, location: loc })
 
   (function makeDraggable() {
     const head = $('#bd-head');
-    let dx = 0, dy = 0, dragging = false;
+    let dx = 0,
+      dy = 0,
+      dragging = false;
     head.addEventListener('mousedown', (e) => {
       if (e.target.tagName === 'BUTTON') return;
       dragging = true;
@@ -145,7 +156,9 @@ export function createPanel({ engine, browser, store, emit, on, location: loc })
       ui.style.left = Math.max(0, e.clientX - dx) + 'px';
       ui.style.top = Math.max(0, e.clientY - dy) + 'px';
     });
-    document.addEventListener('mouseup', () => { dragging = false; });
+    document.addEventListener('mouseup', () => {
+      dragging = false;
+    });
   })();
 
   function setRunning(running) {
@@ -194,9 +207,12 @@ export function createPanel({ engine, browser, store, emit, on, location: loc })
     const scope = ui.querySelector('input[name=bd-scope]:checked')?.value;
     let guildId, channelId, label;
     if (scope === 'here' && loc) {
-      guildId = loc.guildId; channelId = loc.channelId; label = loc.label;
+      guildId = loc.guildId;
+      channelId = loc.channelId;
+      label = loc.label;
     } else if (scope === 'guild' && loc?.guildId) {
-      guildId = loc.guildId; label = 'Todo este servidor';
+      guildId = loc.guildId;
+      label = 'Todo este servidor';
     } else {
       guildId = $('#bd-guild').value.trim() || undefined;
       channelId = $('#bd-channel').value.trim() || undefined;
@@ -214,7 +230,9 @@ export function createPanel({ engine, browser, store, emit, on, location: loc })
       return null;
     }
     return {
-      guildId, channelId, label,
+      guildId,
+      channelId,
+      label,
       content: $('#bd-content').value.trim(),
       pattern,
       minDate: $('#bd-from').value ? new Date($('#bd-from').value).toISOString() : '',
@@ -233,7 +251,10 @@ export function createPanel({ engine, browser, store, emit, on, location: loc })
   }
 
   async function loadMessages(reset) {
-    if (!store.state.me) { alert('Espera un momento, aún estoy leyendo tu cuenta.'); return; }
+    if (!store.state.me) {
+      alert('Espera un momento, aún estoy leyendo tu cuenta.');
+      return;
+    }
     if (store.state.running) return;
     if (reset) {
       const opts = collect(true);
@@ -275,8 +296,13 @@ export function createPanel({ engine, browser, store, emit, on, location: loc })
       window.__borradorDiscord = null;
     }
   };
-  $('#bd-clear').onclick = () => { $('#bd-log').innerHTML = ''; };
-  $('#bd-stop').onclick = () => { store.abort(); emit('log', 'warn', 'Deteniendo...'); };
+  $('#bd-clear').onclick = () => {
+    $('#bd-log').innerHTML = '';
+  };
+  $('#bd-stop').onclick = () => {
+    store.abort();
+    emit('log', 'warn', 'Deteniendo...');
+  };
 
   $('#bd-preview').onclick = () => {
     const opts = collect(true);
@@ -285,7 +311,11 @@ export function createPanel({ engine, browser, store, emit, on, location: loc })
   $('#bd-start').onclick = () => {
     const opts = collect(false);
     if (!opts) return;
-    if (confirm(`Se borrarán PERMANENTEMENTE tus mensajes en:\n\n${opts.label}\n\nEsto no se puede deshacer.\nConsejo: usa "Simular" primero.\n\n¿Continuar?`)) {
+    if (
+      confirm(
+        `Se borrarán PERMANENTEMENTE tus mensajes en:\n\n${opts.label}\n\nEsto no se puede deshacer.\nConsejo: usa "Simular" primero.\n\n¿Continuar?`,
+      )
+    ) {
       engine.runBulk(opts);
     }
   };
@@ -295,19 +325,30 @@ export function createPanel({ engine, browser, store, emit, on, location: loc })
   $('#bd-delsel').onclick = () => {
     if (store.state.running) return;
     const items = [...selected.values()];
-    if (!items.length) { alert('No has marcado ningún mensaje.'); return; }
-    if (confirm(`Se borrarán PERMANENTEMENTE los ${items.length} mensaje(s) que has marcado.\nEsto no se puede deshacer. ¿Continuar?`)) {
+    if (!items.length) {
+      alert('No has marcado ningún mensaje.');
+      return;
+    }
+    if (
+      confirm(
+        `Se borrarán PERMANENTEMENTE los ${items.length} mensaje(s) que has marcado.\nEsto no se puede deshacer. ¿Continuar?`,
+      )
+    ) {
       engine.runSelection(items, currentDeleteDelay());
     }
   };
   $('#bd-selall').onclick = () => {
     for (const msg of browser.loaded) selected.set(msg.id, msg);
-    ui.querySelectorAll('#bd-list input').forEach((c) => { c.checked = true; });
+    ui.querySelectorAll('#bd-list input').forEach((c) => {
+      c.checked = true;
+    });
     updateSel();
   };
   $('#bd-selnone').onclick = () => {
     selected.clear();
-    ui.querySelectorAll('#bd-list input').forEach((c) => { c.checked = false; });
+    ui.querySelectorAll('#bd-list input').forEach((c) => {
+      c.checked = false;
+    });
     updateSel();
   };
 
@@ -340,6 +381,8 @@ export function createPanel({ engine, browser, store, emit, on, location: loc })
   });
 
   return {
-    toggle() { ui.style.display = ui.style.display === 'none' ? '' : 'none'; },
+    toggle() {
+      ui.style.display = ui.style.display === 'none' ? '' : 'none';
+    },
   };
 }

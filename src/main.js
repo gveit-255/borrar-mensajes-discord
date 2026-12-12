@@ -7,17 +7,34 @@ import { createMessageBrowser } from './browser.js';
 import { createPanel, currentLocation } from './ui.js';
 import { readDiscordToken } from './token.js';
 
+/** Dominios oficiales de la app web de Discord. */
+const DISCORD_HOSTS = ['discord.com', 'ptb.discord.com', 'canary.discord.com'];
+
 function boot() {
+  // Solo dentro de Discord: en otra web no hay sesión de Discord que leer, y
+  // no queremos mandar a esa web nada que se parezca a un token.
+  if (!DISCORD_HOSTS.includes(location.hostname)) {
+    alert(
+      'Este borrador solo funciona dentro de Discord en el navegador.\n\nAbre https://discord.com/app, inicia sesión y vuelve a pulsar el marcador.',
+    );
+    return;
+  }
+
   // Segundo clic en el marcador: solo muestra u oculta el panel ya creado.
   const existing = window.__borradorDiscord;
-  if (existing) { existing.toggle(); return; }
+  if (existing) {
+    existing.toggle();
+    return;
+  }
 
   const token = readDiscordToken();
   if (!token) {
-    alert('No se pudo leer tu sesión de Discord.\n\nAsegúrate de:\n' +
-          '• Estar en discord.com/app (la app web) con tu cuenta iniciada.\n' +
-          '• Ejecutarlo en la pestaña de Discord, no en otra.\n\n' +
-          'Si usas la app de escritorio de Discord, ábrelo en el navegador: discord.com/app');
+    alert(
+      'No se pudo leer tu sesión de Discord.\n\nAsegúrate de:\n' +
+        '• Estar en discord.com/app (la app web) con tu cuenta iniciada.\n' +
+        '• Ejecutarlo en la pestaña de Discord, no en otra.\n\n' +
+        'Si usas la app de escritorio de Discord, ábrelo en el navegador: discord.com/app',
+    );
     return;
   }
 

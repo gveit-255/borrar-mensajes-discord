@@ -1,18 +1,24 @@
 # Borrador de mensajes de Discord
 
+[![CI](https://github.com/gveit-255/borrar-mensajes-discord/actions/workflows/ci.yml/badge.svg)](https://github.com/gveit-255/borrar-mensajes-discord/actions/workflows/ci.yml)
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
+[![Versión](https://img.shields.io/github/v/release/gveit-255/borrar-mensajes-discord?label=versi%C3%B3n)](https://github.com/gveit-255/borrar-mensajes-discord/releases)
+
+> [!WARNING]
+> **Automatizar una cuenta de usuario va en contra de los Términos de Servicio de
+> Discord** y puede acabar en la suspensión de tu cuenta. Esta herramienta imita el
+> comportamiento de una persona para reducir el riesgo, pero no lo elimina ni hace que
+> esté permitido. **Borrar es permanente.** Úsala bajo tu responsabilidad.
+
 Una forma sencilla de borrar **tus propios** mensajes de Discord sin instalar nada ni
 pegar ningún token. Se ejecuta **dentro de la pestaña de Discord**, reconoce tu cuenta
 automáticamente y te deja elegir qué borrar: mensajes sueltos o todo lo que coincida con
 unos filtros.
 
-Está pensado para que lo pueda usar cualquiera: compartes la carpeta, cada persona la
-abre en su propio Discord y borra lo suyo. Inspirado en
+Está pensado para que lo pueda usar cualquiera: compartes el enlace de la
+[página de activación](https://gveit-255.github.io/borrar-mensajes-discord/), cada persona lo abre en su propio Discord y borra lo suyo. Inspirado en
 [Undiscord](https://github.com/victornpb/undiscord), pero reducido a lo mínimo y con el
 código a la vista.
-
-> ⚠️ Automatizar una cuenta de usuario va en contra de los Términos de Servicio de
-> Discord. Esta herramienta imita el comportamiento de una persona para reducir el
-> riesgo, pero no lo elimina. Úsala con cabeza y bajo tu responsabilidad.
 
 <p align="center">
   <img src="assets/panel.png" alt="Panel del borrador de mensajes dentro de Discord" width="380">
@@ -31,14 +37,20 @@ código a la vista.
 - [Cómo funciona por dentro](#cómo-funciona-por-dentro)
 - [Preguntas frecuentes](#preguntas-frecuentes)
 - [Aviso](#aviso)
+- [Contribuir](#contribuir)
 - [English (summary)](#english-summary)
 
 ---
 
 ## Cómo activarla
 
-Abre **`activar.html`** (doble clic) y elige una de las dos opciones. Las dos cargan el
-mismo código; la diferencia es solo la comodidad.
+Abre la **[página de activación](https://gveit-255.github.io/borrar-mensajes-discord/)** y elige una de las dos opciones. Las dos
+cargan el mismo código; la diferencia es solo la comodidad.
+
+Esa página se publica automáticamente desde este repositorio, así que siempre tiene la
+versión oficial. También puedes descargar `activar.html` de la
+[última versión](https://github.com/gveit-255/borrar-mensajes-discord/releases/latest) y
+abrirlo con doble clic.
 
 ### Opción A — Marcador (recomendada)
 
@@ -73,9 +85,9 @@ Hay que repetirlo una vez por sesión.
 1. Abre en Discord el chat (mensaje directo, grupo o canal) que quieras limpiar.
 2. Abre el panel (marcador o consola). Arriba verás **tu cuenta ya detectada**.
 3. En **Dónde borrar**, elige el sitio:
-   - *Lo que tengo abierto ahora* — se rellena solo con el canal que tienes abierto.
-   - *Todo este servidor* — todos los canales del servidor en el que estés.
-   - *Manual* — escribes el ID del servidor y/o del canal a mano.
+   - _Lo que tengo abierto ahora_ — se rellena solo con el canal que tienes abierto.
+   - _Todo este servidor_ — todos los canales del servidor en el que estés.
+   - _Manual_ — escribes el ID del servidor y/o del canal a mano.
 4. Filtros opcionales, para acotar qué cuenta como "mensaje a borrar":
    - **Contiene el texto** — solo mensajes con esa palabra o frase.
    - **Expresión regular** — por ejemplo `^hola|adiós$`.
@@ -92,7 +104,7 @@ Puedes **Detener** en cualquier momento, incluso durante un descanso.
 
 ### Elegir mensajes concretos (recomendada)
 
-Para cuando quieres borrar *algunos*, no todo.
+Para cuando quieres borrar _algunos_, no todo.
 
 1. Pulsa **Cargar mis mensajes**. Aparece la lista de tus mensajes con su fecha y texto.
 2. Marca **solo los que quieras**. «Marcar todos / ninguno» selecciona de golpe.
@@ -133,38 +145,52 @@ media. Para limpiezas muy grandes, lo sensato es repartirlas en varios días.
 
 ## Para usarlo entre varias personas
 
-Comparte esta carpeta (o solo `activar.html`). Cada uno la abre en su equipo, activa el
+Comparte el enlace de la [página de activación](https://gveit-255.github.io/borrar-mensajes-discord/). Cada uno la abre, activa el
 marcador una vez y listo. No hay nada que configurar por persona y nadie tiene que buscar
 ni pegar ningún token: cada quien trabaja sobre su propia cuenta, porque el código lee la
 sesión del Discord que esa persona tenga abierto.
+
+> [!CAUTION]
+> Comparte el enlace, no el archivo. Un `activar.html` modificado por otra persona podría
+> robar el token de quien lo use. Ejecuta solo código de la página oficial o de este
+> repositorio.
 
 ---
 
 ## Qué hay en el repo
 
-| Ruta | Para qué sirve |
-|---|---|
-| `src/` | El código fuente, en módulos ES (`import`/`export`); ver [Arquitectura](#arquitectura). |
-| `activar.html` | Página de inicio: genera el marcador y el botón para copiar el código. **Es la que abres.** |
-| `borrar-en-discord.js` | El bundle que se ejecuta dentro de Discord. *Generado* a partir de `src/`. |
-| `bookmarklet.txt` | El marcador en texto plano. *Generado*. |
-| `generar.js` | Empaqueta los módulos de `src/` (con esbuild) en los tres archivos anteriores. |
-| `test/` | Pruebas de las funciones puras. |
-| `package.json` | Scripts (`build`, `test`) y la dependencia de desarrollo (esbuild). |
+| Ruta                   | Para qué sirve                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `src/`                 | El código fuente, en módulos ES (`import`/`export`); ver [Arquitectura](#arquitectura).     |
+| `activar.html`         | Página de inicio: genera el marcador y el botón para copiar el código. **Es la que abres.** |
+| `borrar-en-discord.js` | El bundle que se ejecuta dentro de Discord. _Generado_ a partir de `src/`.                  |
+| `bookmarklet.txt`      | El marcador en texto plano. _Generado_.                                                     |
+| `generar.js`           | Empaqueta los módulos de `src/` (con esbuild) en los tres archivos anteriores.              |
+| `test/`                | Pruebas del núcleo, del cliente de Discord, del motor y del panel completo (con jsdom).     |
+| `package.json`         | Scripts (`build`, `test`, `lint`, `format`…) y dependencias de desarrollo.                  |
+| `.github/`             | CI, publicación de la página y plantillas de issues y PR.                                   |
+| `CHANGELOG.md`         | Historial de cambios por versión.                                                           |
+| `CONTRIBUTING.md`      | Cómo preparar el entorno y proponer cambios.                                                |
 
-Los tres archivos marcados como *generado* no se editan a mano: salen de `src/` al
+Los tres archivos marcados como _generado_ no se editan a mano: salen de `src/` al
 ejecutar el empaquetador.
 
 ## Desarrollo
 
-Hace falta [Node.js](https://nodejs.org) (v18 o superior). La única dependencia es
-[esbuild](https://esbuild.github.io), y solo para compilar:
+Hace falta [Node.js](https://nodejs.org) (v18 o superior). Todas las dependencias son de
+desarrollo: [esbuild](https://esbuild.github.io) para compilar, ESLint y Prettier para el
+estilo, y jsdom para probar el panel.
 
 ```bash
-npm install        # instala esbuild (una vez)
-npm run build      # reconstruye activar.html, borrar-en-discord.js y bookmarklet.txt
-npm test           # ejecuta las pruebas
+npm install           # instala las dependencias de desarrollo (una vez)
+npm run build         # reconstruye activar.html, borrar-en-discord.js y bookmarklet.txt
+npm test              # ejecuta todas las pruebas
+npm run lint          # revisa el código con ESLint
+npm run format        # da formato con Prettier
+npm run check:build   # comprueba que los archivos generados coinciden con src/
 ```
+
+La CI ejecuta formato, lint, pruebas y `check:build` en Node 18, 20 y 22 en cada PR.
 
 Flujo: editas un módulo de `src/`, ejecutas `npm run build` y recargas el marcador (o
 vuelves a pegar el código en la consola).
@@ -176,19 +202,19 @@ separadas. Como un marcador no puede hacer `import` en tiempo de ejecución, `ge
 usa **esbuild** para empaquetarlos en un único script (un IIFE) que se pega de una vez. La
 lógica no conoce la interfaz: el motor **emite eventos** y la UI reacciona.
 
-| Módulo | Responsabilidad |
-|---|---|
-| `config.js` | Parámetros (pausas, reintentos, límites). |
-| `core.js` | Funciones puras (fechas → snowflake, filtros, parseo de la búsqueda). |
-| `emitter.js` | Bus de eventos que desacopla motor e interfaz. |
-| `token.js` | Lectura del token de la sesión. |
-| `store.js` | Estado del trabajo (contadores, ritmo, sesión). |
-| `api.js` | Cliente HTTP y manejo del límite de velocidad (429). |
-| `pacer.js` | Ritmo "tipo humano" (pausas variables y descansos). |
-| `browser.js` | Paginación de mensajes para el selector. |
-| `engine.js` | Motor de borrado (en bloque y por selección). |
-| `ui.js` | Panel flotante; recoge opciones y pinta los eventos. |
-| `main.js` | Arranque: lee el token, crea los módulos y los conecta. |
+| Módulo       | Responsabilidad                                                       |
+| ------------ | --------------------------------------------------------------------- |
+| `config.js`  | Parámetros (pausas, reintentos, límites).                             |
+| `core.js`    | Funciones puras (fechas → snowflake, filtros, parseo de la búsqueda). |
+| `emitter.js` | Bus de eventos que desacopla motor e interfaz.                        |
+| `token.js`   | Lectura del token de la sesión.                                       |
+| `store.js`   | Estado del trabajo (contadores, ritmo, sesión).                       |
+| `api.js`     | Cliente HTTP y manejo del límite de velocidad (429).                  |
+| `pacer.js`   | Ritmo "tipo humano" (pausas variables y descansos).                   |
+| `browser.js` | Paginación de mensajes para el selector.                              |
+| `engine.js`  | Motor de borrado (en bloque y por selección).                         |
+| `ui.js`      | Panel flotante; recoge opciones y pinta los eventos.                  |
+| `main.js`    | Arranque: lee el token, crea los módulos y los conecta.               |
 
 El punto de entrada es `src/main.js`; esbuild sigue los `import` desde ahí.
 
@@ -214,9 +240,14 @@ mientras el panel está abierto.
 `author_id`, y borra cada resultado con `DELETE /channels/{canal}/messages/{id}`. Detalles
 que tiene en cuenta:
 
-- **Rate limits (429):** espera el tiempo que indique Discord y sube la pausa entre
-  borrados.
-- **Índice en construcción (202):** si la búsqueda aún no está lista, espera y reintenta.
+- **Límites de velocidad:** lee las cabeceras `X-RateLimit-*` de Discord y espera antes
+  de agotar el cupo. Si aun así llega un `429`, espera lo que indique Discord (cuerpo o
+  cabecera `Retry-After`) y sube la pausa entre borrados.
+- **Sesión caducada (401):** detiene el trabajo y avisa, en vez de seguir enviando
+  peticiones que fallan.
+- **Índice en construcción (202):** si la búsqueda aún no está lista, espera y reintenta,
+  con un número máximo de intentos.
+- **Solo en Discord:** si se abre en otra web, no hace nada.
 - **Offset inteligente:** los mensajes borrados desaparecen de la búsqueda, así que solo
   avanza el desplazamiento por los que se omiten o fallan.
 - **Fechas → snowflakes:** las fechas de los filtros se convierten a IDs de Discord
@@ -253,9 +284,15 @@ necesita si editas los módulos de `src/` y quieres recompilar con `npm run buil
 ## Aviso
 
 - Automatizar tu cuenta va contra las normas de Discord. El riesgo es tuyo.
-- **Borrar es permanente.** No hay papelera. Usa *Simular* antes de una limpieza grande.
+- **Borrar es permanente.** No hay papelera. Usa _Simular_ antes de una limpieza grande.
 - El token da acceso completo a tu cuenta. Este código solo lo usa en tu navegador, pero
   nunca lo pegues en sitios en los que no confíes.
+
+## Contribuir
+
+Las propuestas son bienvenidas. Lee [CONTRIBUTING.md](CONTRIBUTING.md) para preparar el
+entorno, y [SECURITY.md](SECURITY.md) si encuentras un problema de seguridad. Los cambios
+de cada versión están en [CHANGELOG.md](CHANGELOG.md).
 
 ## English (summary)
 
@@ -264,8 +301,9 @@ pasting any token. It runs **inside the Discord browser tab**, detects your acco
 automatically and lets you delete either selected messages or everything matching some
 filters.
 
-- **Activate it** by opening `activar.html` and dragging the bookmarklet to your bookmarks
-  bar (or pasting the code into the console). Then open `discord.com` and click it.
+- **Activate it** by opening the [activation page](https://gveit-255.github.io/borrar-mensajes-discord/) and dragging the bookmarklet to
+  your bookmarks bar (or pasting the code into the console). Then open `discord.com` and
+  click it. Share the link, not the file: a modified copy could steal tokens.
 - **Two ways to delete:** pick specific messages from a list, or bulk-delete everything
   that matches your filters (use **Simular / dry-run** first — deletion is permanent).
 - **Human-like pacing:** randomized delays, occasional short pauses and long breaks every
@@ -274,7 +312,8 @@ filters.
 Automating a user account is against Discord's Terms of Service; use it at your own risk.
 
 **Development:** `npm install`, then `npm run build` (bundles `src/` with esbuild),
-`npm test` and `npm run lint`.
+`npm test`, `npm run lint`, `npm run format` and `npm run check:build`. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licencia
 

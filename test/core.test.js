@@ -1,10 +1,8 @@
 // Pruebas de las funciones puras de src/core.js.
-//   node test/core.test.js   (o: npm test)
+//   npm test
+import { test } from 'node:test';
 import assert from 'node:assert';
 import * as core from '../src/core.js';
-
-let passed = 0;
-const test = (name, fn) => { fn(); passed++; console.log('  ok -', name); };
 
 test('isDeletable distingue los tipos borrables', () => {
   assert.strictEqual(core.isDeletable({ type: 0 }), true);
@@ -23,7 +21,10 @@ test('dateToSnowflake es creciente y acota fechas antiguas', () => {
 
 test('flattenHits se queda con el acierto de cada grupo', () => {
   const data = { messages: [[{ id: '1' }, { id: '2', hit: true }], [{ id: '3' }]] };
-  assert.deepStrictEqual(core.flattenHits(data).map((m) => m.id), ['2', '3']);
+  assert.deepStrictEqual(
+    core.flattenHits(data).map((m) => m.id),
+    ['2', '3'],
+  );
   assert.deepStrictEqual(core.flattenHits({}), []);
 });
 
@@ -59,5 +60,3 @@ test('compilePattern devuelve la regex o el error, nunca lo ignora', () => {
   const bad = core.compilePattern('(sin cerrar');
   assert.ok(bad.error && !bad.regex);
 });
-
-console.log(`\n${passed} pruebas OK`);
