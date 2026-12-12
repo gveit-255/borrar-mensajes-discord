@@ -13,6 +13,15 @@ export function createApiClient({ store, emit }) {
         method,
         headers: { Authorization: state.token, 'Content-Type': 'application/json' },
       });
+      if (res.status === 401) {
+        // Token caducado o sesión cerrada: seguir solo acumula peticiones
+        // fallidas, y Discord puede bloquear la IP por exceso de errores.
+        state.aborted = true;
+        state.authFailed = true;
+        const msg = 'Discord rechazó la sesión (401). Recarga Discord, inicia sesión y vuelve a abrir el panel.';
+        emit('log', 'error', msg);
+        throw new Error(msg);
+      }
       if (res.status !== 429) return res;
 
       const body = await res.json().catch(() => ({}));

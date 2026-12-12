@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js';
-import { sleep, buildSearchPath, flattenHits, isDeletable, MAX_SEARCH_OFFSET } from './core.js';
+import { sleep, buildSearchPath, flattenHits, isDeletable, compilePattern, MAX_SEARCH_OFFSET } from './core.js';
 
 // Paginador para el selector: pide páginas a la búsqueda y entrega en tandas
 // solo los mensajes que pasan los filtros del cliente.
@@ -42,10 +42,10 @@ export function createMessageBrowser({ api, store, emit }) {
     total = 0;
     done = false;
     loaded.length = 0;
-    regex = null;
-    if (newOpts.pattern) {
-      try { regex = new RegExp(newOpts.pattern, 'i'); } catch { regex = null; }
-    }
+    const compiled = compilePattern(newOpts.pattern);
+    // Nunca ignorar un patrón inválido: listaría todos los mensajes.
+    if (compiled.error) throw new Error('Expresión regular inválida: ' + compiled.error);
+    regex = compiled.regex;
   }
 
   async function next() {

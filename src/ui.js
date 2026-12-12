@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js';
-import { formatDate, messagePreview } from './core.js';
+import { formatDate, messagePreview, compilePattern } from './core.js';
 
 // Servidor/canal abierto ahora mismo, leído de la URL.
 export function currentLocation() {
@@ -79,8 +79,8 @@ export function createPanel({ engine, browser, store, emit, on, location: loc })
       <label>Contiene el texto</label><input type="text" id="bd-content" placeholder="palabra o frase">
       <label>Expresión regular</label><input type="text" id="bd-pattern" placeholder="ej: ^hola|adiós$">
       <div class="bd-row">
-        <div><label>Desde</label><input type="datetime-local" id="bd-min"></div>
-        <div><label>Hasta</label><input type="datetime-local" id="bd-max"></div>
+        <div><label>Desde</label><input type="datetime-local" id="bd-from"></div>
+        <div><label>Hasta</label><input type="datetime-local" id="bd-to"></div>
       </div>
       <div class="bd-check"><input type="checkbox" id="bd-haslink"><label style="margin:0">Solo con enlaces</label></div>
       <div class="bd-check"><input type="checkbox" id="bd-hasfile"><label style="margin:0">Solo con archivos</label></div>
@@ -207,12 +207,18 @@ export function createPanel({ engine, browser, store, emit, on, location: loc })
       alert('Indica un ID de servidor o de canal válido.');
       return null;
     }
+    const pattern = $('#bd-pattern').value.trim();
+    const compiled = compilePattern(pattern);
+    if (compiled.error) {
+      alert('Expresión regular inválida: ' + compiled.error);
+      return null;
+    }
     return {
       guildId, channelId, label,
       content: $('#bd-content').value.trim(),
-      pattern: $('#bd-pattern').value.trim(),
-      minDate: $('#bd-min').value ? new Date($('#bd-min').value).toISOString() : '',
-      maxDate: $('#bd-max').value ? new Date($('#bd-max').value).toISOString() : '',
+      pattern,
+      minDate: $('#bd-from').value ? new Date($('#bd-from').value).toISOString() : '',
+      maxDate: $('#bd-to').value ? new Date($('#bd-to').value).toISOString() : '',
       hasLink: $('#bd-haslink').checked,
       hasFile: $('#bd-hasfile').checked,
       includePinned: $('#bd-pinned').checked,

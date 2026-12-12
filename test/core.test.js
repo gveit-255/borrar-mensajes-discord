@@ -53,4 +53,11 @@ test('messagePreview recorta y cuenta adjuntos', () => {
   assert.ok(long.length <= 103 && long.endsWith('...'));
 });
 
+test('compilePattern devuelve la regex o el error, nunca lo ignora', () => {
+  assert.strictEqual(core.compilePattern('').regex, null);
+  assert.ok(core.compilePattern('^hola').regex.test('Hola mundo'));
+  const bad = core.compilePattern('(sin cerrar');
+  assert.ok(bad.error && !bad.regex);
+});
+
 console.log(`\n${passed} pruebas OK`);

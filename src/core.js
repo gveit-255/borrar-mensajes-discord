@@ -21,6 +21,17 @@ export function messagePreview(msg) {
   return (text || '(sin texto)') + attachments;
 }
 
+// Compila el patrón del filtro. Devuelve { regex } o { error } si no es válido,
+// para que nadie lo ignore en silencio y acabe borrando de más.
+export function compilePattern(pattern) {
+  if (!pattern) return { regex: null };
+  try {
+    return { regex: new RegExp(pattern, 'i') };
+  } catch (e) {
+    return { error: e.message };
+  }
+}
+
 export function isDeletable(msg) {
   return msg.type === 0 || (msg.type >= 6 && msg.type <= 21);
 }
