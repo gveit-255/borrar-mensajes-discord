@@ -69,6 +69,14 @@
     const attachments = msg.attachments?.length ? ` [${msg.attachments.length} adj.]` : "";
     return (text || "(sin texto)") + attachments;
   }
+  function compilePattern(pattern) {
+    if (!pattern) return { regex: null };
+    try {
+      return { regex: new RegExp(pattern, "i") };
+    } catch (e) {
+      return { error: e.message };
+    }
+  }
   function isDeletable(msg) {
     return msg.type === 0 || msg.type >= 6 && msg.type <= 21;
   }
@@ -99,6 +107,7 @@
       me: null,
       running: false,
       aborted: false,
+      authFailed: false,
       deleted: 0,
       failed: 0,
       skipped: 0,
@@ -113,6 +122,7 @@
       Object.assign(state, {
         running: true,
         aborted: false,
+        authFailed: false,
         deleted: 0,
         failed: 0,
         skipped: 0,
@@ -144,6 +154,13 @@
           method,
           headers: { Authorization: state.token, "Content-Type": "application/json" }
         });
+        if (res.status === 401) {
+          state.aborted = true;
+          state.authFailed = true;
+          const msg = "Discord rechaz\xF3 la sesi\xF3n (401). Recarga Discord, inicia sesi\xF3n y vuelve a abrir el panel.";
+          emit("log", "error", msg);
+          throw new Error(msg);
+        }
         if (res.status !== 429) return res;
         const body = await res.json().catch(() => ({}));
         const wait = Math.ceil((Number(body.retry_after) || 5) * 1e3) + 250;
@@ -186,6 +203,11 @@
   function createEngine({ api, pacer, store, emit }) {
     const { state } = store;
     const notifyStats = () => emit("stats");
+    const endMessage = (doneText) => {
+      if (state.authFailed) return ["error", "Detenido: la sesi\xF3n de Discord ya no es v\xE1lida."];
+      if (state.aborted) return ["warn", "Detenido por el usuario."];
+      return ["success", doneText];
+    };
     const DELETE_ERRORS = {
       50001: "sin acceso",
       50013: "sin permisos",
@@ -220,15 +242,11 @@
       store.startJob(0);
       state.deleteDelay = opts.deleteDelay;
       state.searchDelay = opts.searchDelay;
-      let regex = null;
-      if (opts.pattern) {
-        try {
-          regex = new RegExp(opts.pattern, "i");
-        } catch (e) {
-          alert("Expresi\xF3n regular inv\xE1lida: " + e.message);
-          store.endJob();
-          return;
-        }
+      const { regex, error } = compilePattern(opts.pattern);
+      if (error) {
+        alert("Expresi\xF3n regular inv\xE1lida: " + error);
+        store.endJob();
+        return;
       }
       emit("running", true);
       emit("log", "info", `Inicio${opts.dryRun ? " (SIMULACI\xD3N: no se borra nada)" : ""} en: ${opts.label}`);
@@ -301,7 +319,7 @@
       } catch (e) {
         if (!state.aborted) emit("log", "error", "Error inesperado: " + e.message);
       }
-      emit("log", state.aborted ? "warn" : "success", state.aborted ? "Detenido por el usuario." : "Trabajo terminado.");
+      emit("log", ...endMessage("Trabajo terminado."));
       emit("log", "info", `Resumen \u2192 borrados: ${state.deleted}, fallidos: ${state.failed}, omitidos: ${state.skipped}`);
       store.endJob();
       emit("running", false);
@@ -321,7 +339,7 @@
         notifyStats();
         await pacer.waitBetweenDeletes();
       }
-      emit("log", state.aborted ? "warn" : "success", state.aborted ? "Detenido por el usuario." : "Mensajes elegidos borrados.");
+      emit("log", ...endMessage("Mensajes elegidos borrados."));
       emit("log", "info", `Resumen \u2192 borrados: ${state.deleted}, fallidos: ${state.failed}`);
       store.endJob();
       emit("running", false);
@@ -367,14 +385,9 @@
       total = 0;
       done = false;
       loaded.length = 0;
-      regex = null;
-      if (newOpts.pattern) {
-        try {
-          regex = new RegExp(newOpts.pattern, "i");
-        } catch {
-          regex = null;
-        }
-      }
+      const compiled = compilePattern(newOpts.pattern);
+      if (compiled.error) throw new Error("Expresi\xF3n regular inv\xE1lida: " + compiled.error);
+      regex = compiled.regex;
     }
     async function next() {
       const added = [];
@@ -492,8 +505,8 @@
       <label>Contiene el texto</label><input type="text" id="bd-content" placeholder="palabra o frase">
       <label>Expresi\xF3n regular</label><input type="text" id="bd-pattern" placeholder="ej: ^hola|adi\xF3s$">
       <div class="bd-row">
-        <div><label>Desde</label><input type="datetime-local" id="bd-min"></div>
-        <div><label>Hasta</label><input type="datetime-local" id="bd-max"></div>
+        <div><label>Desde</label><input type="datetime-local" id="bd-from"></div>
+        <div><label>Hasta</label><input type="datetime-local" id="bd-to"></div>
       </div>
       <div class="bd-check"><input type="checkbox" id="bd-haslink"><label style="margin:0">Solo con enlaces</label></div>
       <div class="bd-check"><input type="checkbox" id="bd-hasfile"><label style="margin:0">Solo con archivos</label></div>
@@ -617,14 +630,20 @@
         alert("Indica un ID de servidor o de canal v\xE1lido.");
         return null;
       }
+      const pattern = $("#bd-pattern").value.trim();
+      const compiled = compilePattern(pattern);
+      if (compiled.error) {
+        alert("Expresi\xF3n regular inv\xE1lida: " + compiled.error);
+        return null;
+      }
       return {
         guildId,
         channelId,
         label,
         content: $("#bd-content").value.trim(),
-        pattern: $("#bd-pattern").value.trim(),
-        minDate: $("#bd-min").value ? new Date($("#bd-min").value).toISOString() : "",
-        maxDate: $("#bd-max").value ? new Date($("#bd-max").value).toISOString() : "",
+        pattern,
+        minDate: $("#bd-from").value ? new Date($("#bd-from").value).toISOString() : "",
+        maxDate: $("#bd-to").value ? new Date($("#bd-to").value).toISOString() : "",
         hasLink: $("#bd-haslink").checked,
         hasFile: $("#bd-hasfile").checked,
         includePinned: $("#bd-pinned").checked,
@@ -846,6 +865,7 @@ Esto no se puede deshacer. \xBFContinuar?`)) {
     (async () => {
       try {
         const res = await api.request("GET", "/users/@me");
+        if (!res.ok) throw new Error("HTTP " + res.status);
         store.state.me = await res.json();
         emitter.emit("me", store.state.me);
         emitter.emit("log", "info", "Sesi\xF3n detectada. Listo.");

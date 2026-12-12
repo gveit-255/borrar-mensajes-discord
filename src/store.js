@@ -7,6 +7,7 @@ export function createStore() {
     me: null,
     running: false,
     aborted: false,
+    authFailed: false,
     deleted: 0,
     failed: 0,
     skipped: 0,
@@ -22,6 +23,7 @@ export function createStore() {
     Object.assign(state, {
       running: true,
       aborted: false,
+      authFailed: false,
       deleted: 0,
       failed: 0,
       skipped: 0,

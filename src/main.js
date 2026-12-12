@@ -44,6 +44,7 @@ function boot() {
   (async () => {
     try {
       const res = await api.request('GET', '/users/@me');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       store.state.me = await res.json();
       emitter.emit('me', store.state.me);
       emitter.emit('log', 'info', 'Sesión detectada. Listo.');

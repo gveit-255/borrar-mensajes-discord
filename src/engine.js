@@ -1,5 +1,5 @@
 import {
-  sleep, buildSearchPath, flattenHits, isDeletable,
+  sleep, buildSearchPath, flattenHits, isDeletable, compilePattern,
   formatDate, messagePreview, MAX_SEARCH_OFFSET,
 } from './core.js';
 
@@ -7,6 +7,11 @@ import {
 export function createEngine({ api, pacer, store, emit }) {
   const { state } = store;
   const notifyStats = () => emit('stats');
+  const endMessage = (doneText) => {
+    if (state.authFailed) return ['error', 'Detenido: la sesión de Discord ya no es válida.'];
+    if (state.aborted) return ['warn', 'Detenido por el usuario.'];
+    return ['success', doneText];
+  };
 
   const DELETE_ERRORS = {
     50001: 'sin acceso',
@@ -45,11 +50,8 @@ export function createEngine({ api, pacer, store, emit }) {
     state.deleteDelay = opts.deleteDelay;
     state.searchDelay = opts.searchDelay;
 
-    let regex = null;
-    if (opts.pattern) {
-      try { regex = new RegExp(opts.pattern, 'i'); }
-      catch (e) { alert('Expresión regular inválida: ' + e.message); store.endJob(); return; }
-    }
+    const { regex, error } = compilePattern(opts.pattern);
+    if (error) { alert('Expresión regular inválida: ' + error); store.endJob(); return; }
 
     emit('running', true);
     emit('log', 'info', `Inicio${opts.dryRun ? ' (SIMULACIÓN: no se borra nada)' : ''} en: ${opts.label}`);
@@ -125,7 +127,7 @@ export function createEngine({ api, pacer, store, emit }) {
       if (!state.aborted) emit('log', 'error', 'Error inesperado: ' + e.message);
     }
 
-    emit('log', state.aborted ? 'warn' : 'success', state.aborted ? 'Detenido por el usuario.' : 'Trabajo terminado.');
+    emit('log', ...endMessage('Trabajo terminado.'));
     emit('log', 'info', `Resumen → borrados: ${state.deleted}, fallidos: ${state.failed}, omitidos: ${state.skipped}`);
     store.endJob();
     emit('running', false);
@@ -148,7 +150,7 @@ export function createEngine({ api, pacer, store, emit }) {
       await pacer.waitBetweenDeletes();
     }
 
-    emit('log', state.aborted ? 'warn' : 'success', state.aborted ? 'Detenido por el usuario.' : 'Mensajes elegidos borrados.');
+    emit('log', ...endMessage('Mensajes elegidos borrados.'));
     emit('log', 'info', `Resumen → borrados: ${state.deleted}, fallidos: ${state.failed}`);
     store.endJob();
     emit('running', false);
